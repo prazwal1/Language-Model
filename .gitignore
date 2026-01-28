@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+data/yoga*
+.python-version
+LSTM LM copy.ipynb
+pyproject.toml
+uv.lock
+references
+exports
+app/requirements.txt
+app/model/

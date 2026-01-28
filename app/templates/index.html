@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jñāna Vāṇī - Wisdom Voice</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="mandala-bg"></div>
+        <h1>
+            <span class="sanskrit">ज्ञानवाणी</span>
+            <span class="english">Jñāna Vāṇī</span>
+        </h1>
+        <p class="subtitle">Voice of Ancient Wisdom</p>
+        
+        <form id="generate-form">
+            <input 
+                type="text" 
+                id="prompt" 
+                placeholder="Enter a prompt..."
+                value="the mind"
+            >
+            
+            <div class="controls">
+                <label>Length: <span id="length-value">100</span></label>
+                <input type="range" id="max-length" min="20" max="200" value="100">
+                
+                <label>Temperature: <span id="temp-value">1.0</span></label>
+                <input type="range" id="temperature" min="0.5" max="1.5" step="0.1" value="1.0">
+            </div>
+            
+            <button type="submit" id="generate-btn">
+                <span class="btn-text">Generate Wisdom</span>
+            </button>
+        </form>
+
+        <div id="result-container" style="display: none;">
+            <div id="loading" style="display: none;">
+                <div class="spinner"></div>
+            </div>
+            <div class="result-wrapper">
+                <div id="result"></div>
+                <button id="speak-btn" class="tts-btn" style="display: none;" title="Listen to wisdom">
+                    <span>🔊</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // TTS Configuration - Calm, pleasant voice for spiritual wisdom
+        let currentUtterance = null;
+        let selectedVoice = null;
+
+        // Initialize speech synthesis and select best voice
+        function initializeTTS() {
+            const synth = window.speechSynthesis;
+            
+            // Load voices (may need delay on some browsers)
+            function loadVoices() {
+                const voices = synth.getVoices();
+                
+                // Preferred voices for calm, pleasant spiritual reading
+                const preferredVoices = [
+                    'Google UK English Female',
+                    'Microsoft Zira Desktop',
+                    'Google US English Female',
+                    'Samantha',
+                    'Karen',
+                    'Serena'
+                ];
+                
+                // Try to find a preferred female voice (typically calmer)
+                for (let pref of preferredVoices) {
+                    selectedVoice = voices.find(voice => voice.name === pref);
+                    if (selectedVoice) break;
+                }
+                
+                // Fallback: find any female voice
+                if (!selectedVoice) {
+                    selectedVoice = voices.find(voice => 
+                        voice.name.includes('Female') || 
+                        voice.name.includes('Zira') ||
+                        voice.name.includes('Samantha')
+                    );
+                }
+                
+                // Final fallback: use first available voice
+                if (!selectedVoice && voices.length > 0) {
+                    selectedVoice = voices[0];
+                }
+            }
+            
+            loadVoices();
+            // Chrome requires this event listener
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = loadVoices;
+            }
+        }
+
+        // Speak the generated text with calm, spiritual tone
+        function speakWisdom(text) {
+            const synth = window.speechSynthesis;
+            const speakBtn = document.getElementById('speak-btn');
+            
+            // Stop any ongoing speech
+            if (synth.speaking) {
+                synth.cancel();
+                speakBtn.querySelector('span').textContent = '🔊 Speak Wisdom';
+                return;
+            }
+            
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            
+            // Apply calm, pleasant settings for spiritual content
+            currentUtterance.voice = selectedVoice;
+            currentUtterance.rate = 0.85;  // Slower pace for contemplation
+            currentUtterance.pitch = 1.0;  // Natural pitch
+            currentUtterance.volume = 0.9; // Clear but not harsh
+            
+            // Update button during speech
+            currentUtterance.onstart = function() {
+                speakBtn.querySelector('span').textContent = '⏸️ Stop Speaking';
+            };
+            
+            currentUtterance.onend = function() {
+                speakBtn.querySelector('span').textContent = '🔊 Speak Wisdom';
+            };
+            
+            currentUtterance.onerror = function(event) {
+                console.error('Speech error:', event);
+                speakBtn.querySelector('span').textContent = '🔊 Speak Wisdom';
+            };
+            
+            synth.speak(currentUtterance);
+        }
+
+        // Initialize TTS on page load
+        initializeTTS();
+
+        // Slider controls
+        document.getElementById('max-length').addEventListener('input', function(e) {
+            document.getElementById('length-value').textContent = e.target.value;
+        });
+
+        document.getElementById('temperature').addEventListener('input', function(e) {
+            document.getElementById('temp-value').textContent = parseFloat(e.target.value).toFixed(1);
+        });
+
+        // Speak button handler
+        document.getElementById('speak-btn').addEventListener('click', function() {
+            const resultText = document.getElementById('result').textContent;
+            if (resultText && !resultText.startsWith('Error:')) {
+                speakWisdom(resultText);
+            }
+        });
+
+        // Form submission handler
+        document.getElementById('generate-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const prompt = document.getElementById('prompt').value;
+            const maxLength = document.getElementById('max-length').value;
+            const temperature = document.getElementById('temperature').value;
+            const resultContainer = document.getElementById('result-container');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const generateBtn = document.getElementById('generate-btn');
+            const speakBtn = document.getElementById('speak-btn');
+
+            // Stop any ongoing speech
+            window.speechSynthesis.cancel();
+            speakBtn.style.display = 'none';
+
+            resultContainer.style.display = 'block';
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            generateBtn.disabled = true;
+            generateBtn.querySelector('.btn-text').textContent = 'Generating...';
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        max_length: parseInt(maxLength),
+                        temperature: parseFloat(temperature)
+                    })
+                });
+
+                const data = await response.json();
+                result.textContent = data.success ? data.text : 'Error: ' + data.error;
+                result.style.display = 'block';
+                
+                // Show speak button only if generation was successful
+                if (data.success) {
+                    speakBtn.style.display = 'block';
+                }
+            } catch (error) {
+                result.textContent = 'Error: ' + error.message;
+                result.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.querySelector('.btn-text').textContent = 'Generate Wisdom';
+            }
+        });
+    </script>
+</body>
+</html>
