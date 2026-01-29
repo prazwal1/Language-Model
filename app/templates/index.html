@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jñāna Vāṇī - Wisdom Voice</title>
+    <title>Gyana Vani - Wisdom Voice</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
         <div class="mandala-bg"></div>
         <h1>
             <span class="sanskrit">ज्ञानवाणी</span>
-            <span class="english">Jñāna Vāṇī</span>
+            <span class="english">Gyana Vani</span>
         </h1>
         <p class="subtitle">Voice of Ancient Wisdom</p>
         
@@ -45,10 +45,10 @@
             </div>
             <div class="result-wrapper">
                 <div id="result"></div>
-                <button id="speak-btn" class="tts-btn" style="display: none;" title="Listen to wisdom">
-                    <span>🔊</span>
-                </button>
             </div>
+            <button id="speak-btn" class="tts-btn" style="display: none;" title="Listen to wisdom">
+                <span>🔊</span> Listen
+            </button>
         </div>
     </div>
 
@@ -111,7 +111,7 @@
             // Stop any ongoing speech
             if (synth.speaking) {
                 synth.cancel();
-                speakBtn.querySelector('span').textContent = '🔊 Speak Wisdom';
+                speakBtn.innerHTML = '<span>🔊</span> Listen';
                 return;
             }
             
@@ -125,16 +125,16 @@
             
             // Update button during speech
             currentUtterance.onstart = function() {
-                speakBtn.querySelector('span').textContent = '⏸️ Stop Speaking';
+                speakBtn.innerHTML = '<span>⏸️</span> Stop';
             };
             
             currentUtterance.onend = function() {
-                speakBtn.querySelector('span').textContent = '🔊 Speak Wisdom';
+                speakBtn.innerHTML = '<span>🔊</span> Listen';
             };
             
             currentUtterance.onerror = function(event) {
                 console.error('Speech error:', event);
-                speakBtn.querySelector('span').textContent = '🔊 Speak Wisdom';
+                speakBtn.innerHTML = '<span>🔊</span> Listen';
             };
             
             synth.speak(currentUtterance);

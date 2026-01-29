@@ -7,7 +7,7 @@
 
 > A deep learning project that trains an LSTM-based language model on classical yoga literature to generate coherent, wisdom-filled quotes in the style of ancient yoga philosophy texts.
 
-**🌐 Live Demo:** [Coming Soon](#) <!-- Add your deployment link here -->
+**🌐 Live Demo:** [https://gyanavani.redisland-4f8672a1.southeastasia.azurecontainerapps.io/](https://gyanavani.redisland-4f8672a1.southeastasia.azurecontainerapps.io/)
 
 ---
 
@@ -79,39 +79,34 @@ The dataset consists of **16 classical yoga and philosophy books** downloaded fr
 
 ### Dataset Statistics
 
-- **Total Lines:** ~158,000 cleaned sentences
-- **Train Split:** 80% (~126,400 lines)
-- **Validation Split:** 10% (~15,800 lines)
-- **Test Split:** 10% (~15,800 lines)
+- **Total Paragraphs:** 62,886 cleaned sentences
+- **Total Characters:** 9,617,029 characters
+- **Train Split:** 50,308 lines (80%)
+- **Validation Split:** 6,288 lines (10%)
+- **Test Split:** 6,290 lines (10%)
 - **Vocabulary Size:** 15,935 unique tokens (after filtering with min_freq=3)
+- **Total Token Occurrences:** 1,480,898
 - **File Location:** `data/yogi_dataset.txt`
 
 ### Data Cleaning Pipeline
 
-Our comprehensive multi-stage cleaning process ensures high-quality training data:
+A comprehensive single-stage cleaning process ensures high-quality training data:
 
-#### Stage 1: Initial Cleaning
-- Removed Project Gutenberg legal headers and footers
-- Filtered out table of contents and metadata sections
-- Removed transcription notes and credits
-- Started content extraction from first chapter/lecture markers
-
-#### Stage 2: Advanced Cleaning
-- **Structural Artifacts Removal:**
-  - Removed chapter/section numbers and markers (e.g., "CHAPTER I.", "Section 2.")
-  - Filtered standalone page numbers
-  - Removed very short lines (<20 chars) likely to be artifacts
-  
-- **Text Normalization:**
-  - Normalized quotation marks (curly → straight)
-  - Standardized dashes (em/en → --)
-  - Removed repeated whitespace
-  - Filtered bracketed references and footnote markers
-
-#### Stage 3: Quality Validation
-- Split text into valid sentences (one per line)
-- Preserved sentence boundaries and punctuation
-- Maintained paragraph structure for context learning
+**Core Cleaning Steps:**
+1. **Remove Gutenberg Metadata:** Strip legal headers/footers and publication information
+2. **Content Extraction:** Identify actual book content starting from first chapter/lecture markers
+3. **Filter Unwanted Patterns:** Remove table of contents, credits, URLs, and footnote markers
+4. **Remove References:** Strip bracketed citations and footnote markers (e.g., `{FN43-7}`, `(BHAGAVAD GITA: VII:4.)`)
+5. **Normalize Text:**
+   - Convert curly quotes to straight quotes
+   - Standardize dashes (em/en → `--`)
+   - Collapse repeated whitespace
+6. **Sentence Splitting:** Split text into valid sentences using regex
+7. **Quality Filtering:**
+   - Remove chapter/section headers
+   - Filter standalone page numbers
+   - Remove lines shorter than 20 characters
+   - Keep only sentences ending with proper punctuation
 
 **Impact:** This rigorous cleaning ensures the model learns from actual philosophical content rather than formatting artifacts, resulting in coherent, meaningful generated text.
 
@@ -226,10 +221,16 @@ def generate(prompt, max_seq_len, temperature):
 
 | Metric | Train | Validation | Test |
 |--------|-------|------------|------|
-| **Perplexity** | TBD | TBD | TBD |
-| **Loss** | TBD | TBD | TBD |
+| **Perplexity** | 35.765 | 42.287 | 44.953 |
+| **Loss** | 3.577 | 3.744 | 3.806 |
 
-*Note: Run the notebook to generate actual training results*
+**Training Configuration:**
+- Epochs: 100 (best model at epoch 45)
+- Batch Size: 256
+- Sequence Length: 50
+- Early stopping applied when validation perplexity plateaued
+
+*Lower perplexity indicates better model performance. The final model achieves strong performance with test perplexity of ~45.*
 
 ### Sample Generations
 
@@ -278,9 +279,14 @@ An interactive **Flask web application** allows users to generate yoga wisdom qu
 ⚡ **Real-time generation** with loading animations  
 📱 **Mobile-friendly** responsive layout
 
-### Screenshots
+### Screenshots & Demo
 
-*Add screenshots of your web app here*
+![Web Application Interface](output/weapp.png)
+*Interactive web interface for generating yoga wisdom quotes*
+
+### Video Demo
+
+[📹 Watch Demo Video](output/Screen%20Recording%202026-01-29%20202325.mp4)
 
 ### Application Structure
 
