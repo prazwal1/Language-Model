@@ -14,7 +14,6 @@
 ## 📋 Table of Contents
 
 - [Overview](#overview)
-- [Assignment Objectives](#assignment-objectives)
 - [Dataset](#dataset)
 - [Solution Architecture](#solution-architecture)
 - [Implementation Details](#implementation-details)
@@ -22,7 +21,6 @@
 - [Web Application](#web-application)
 - [Installation & Usage](#installation--usage)
 - [Project Structure](#project-structure)
-- [Assignment Completeness](#assignment-completeness)
 - [Future Improvements](#future-improvements)
 - [Acknowledgments](#acknowledgments)
 
@@ -30,33 +28,20 @@
 
 ## 🎯 Overview
 
-This project implements a **character-level LSTM Language Model** from scratch using PyTorch, trained on a curated corpus of 16 classical yoga books from Project Gutenberg. The model learns the linguistic patterns, philosophical concepts, and writing style of ancient yoga texts to generate meaningful, coherent quotes that capture the essence of yoga wisdom.
+This project implements a **word-level LSTM Language Model** from scratch using PyTorch, trained on a curated corpus of 16 classical yoga books from Project Gutenberg. The model learns the linguistic patterns, philosophical concepts, and writing style of ancient yoga texts to generate text in the style of classical yoga philosophy.
 
 ### Key Achievements
 
 ✅ **Complete LSTM Language Model** implemented from scratch  
-✅ **Multi-stage data preprocessing pipeline** with advanced cleaning  
-✅ **68M parameter model** trained on 158K+ lines of yoga literature  
+✅ **Comprehensive data preprocessing pipeline** with advanced cleaning  
+✅ **49.4M parameter model** trained on 62,886 paragraphs of yoga literature  
 ✅ **Interactive web application** for real-time text generation  
 ✅ **Temperature-controlled generation** for creativity vs coherence balance  
-✅ **Comprehensive evaluation** using perplexity metrics
+✅ **Strong performance** with test perplexity of 44.95
 
 ---
 
-## 📝 Assignment Objectives
-
-This project fulfills the following assignment requirements:
-
-1. ✅ **Build an LSTM-based language model from scratch**
-2. ✅ **Train on a substantial text corpus** (16 yoga books, ~158,000 lines)
-3. ✅ **Implement proper data cleaning and preprocessing**
-4. ✅ **Generate high-quality text** capturing style and wisdom of source material
-5. ✅ **Evaluate model performance** using perplexity metrics
-6. ✅ **Deploy as interactive web application** (Flask-based UI)
-
----
-
-## 📚 Dataset
+##  Dataset
 
 ### Source: Project Gutenberg
 
@@ -140,7 +125,7 @@ Total Parameters: 68,091,673 (trainable)
 | **Hidden Dimension** | 1024 | Balanced capacity for capturing long-range dependencies |
 | **Number of Layers** | 2 | Sufficient depth without overfitting |
 | **Dropout Rate** | 0.65 | Aggressive regularization for small dataset |
-| **Vocabulary Size** | 16,505 | Filtered with min_freq=3 to reduce noise |
+| **Vocabulary Size** | 15,935 | Filtered with min_freq=3 to reduce noise |
 | **Sequence Length** | 50 tokens | Optimal context window for coherent generation |
 | **Batch Size** | 256 | Efficient parallel training |
 
@@ -236,32 +221,56 @@ def generate(prompt, max_seq_len, temperature):
 
 **Prompt:** "the mind"
 ```
-the mind is the source of all knowledge and wisdom. when the mind is 
-still, the soul can shine forth in its true nature...
+the mind, the lord which are unconscious and quite extinct.
 ```
 
 **Prompt:** "meditation"
 ```
-meditation is the practice of stilling the waves of consciousness. 
-through meditation, we discover the eternal self within...
+meditation to last. " this is the only way for which the will be thought of a person.
 ```
 
 **Prompt:** "consciousness"
 ```
-consciousness is the fundamental reality that pervades all existence. 
-it is the witness of all thoughts, emotions, and sensations...
+consciousness, this intelligence, individuality, etc., in, the wisdom that compared the whole universe.
 ```
 
-*Temperature: 1.0, Max Length: 100 tokens*
+**Prompt:** "yoga is"
+```
+yoga is here the highest writers of evolution.
+```
+
+**Prompt:** "the self"
+```
+the self.
+```
+
+*Generated with temperature: 1.0*
+
+### Temperature Comparison
+
+**Prompt:** "the practice of yoga"
+
+| Temperature | Generated Text |
+|------------|----------------|
+| **0.7** (Conservative) | the practice of yoga philosophy. |
+| **1.0** (Balanced) | the practice of yoga science can be proved to be responsible if you are subject to progress. |
+| **1.3** (Creative) | the practice of yoga science can not lead to actions. |
+
+**Observations:**
+- Lower temperature (0.7): More focused and repetitive
+- Medium temperature (1.0): Good balance of coherence and variety  
+- Higher temperature (1.3): More creative but potentially less structured
 
 ### Model Evaluation
 
-The model successfully demonstrates:
-- ✅ Coherent sentence structure and grammar
+The model demonstrates:
 - ✅ Appropriate use of yoga/philosophy terminology
 - ✅ Thematic consistency with source material
-- ✅ Natural flow and readability
 - ✅ No reproduction of metadata or artifacts
+- ⚠️ Generated text shows learning but with room for grammatical improvement
+- ⚠️ Longer sequences may lack complete coherence
+
+**Note:** The model successfully learned the style and vocabulary of yoga texts, though generation quality improves with lower temperatures and shorter sequences.
 
 ---
 
@@ -343,7 +352,7 @@ Response:
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/prazwal1/Language-Model.git
    cd "A2"
    ```
 
